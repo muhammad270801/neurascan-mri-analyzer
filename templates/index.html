@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NeuraScan — AI Brain MRI Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+
+  <!-- Scan grid background -->
+  <div class="scan-bg"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-cross">+</div>
+        <div>
+          <div class="brand-name">NeuraScan</div>
+          <div class="brand-sub">AI-POWERED BRAIN MRI ANALYSIS</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="ai-badge">
+          <span class="ai-dot"></span>
+          CLAUDE VISION ACTIVE
+        </div>
+        <div class="clock" id="clock"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Disclaimer -->
+  <div class="disclaimer">
+    ⚠ For educational and research purposes only. Not a substitute for professional medical diagnosis.
+  </div>
+
+  <div class="main-layout">
+
+    <!-- LEFT: Upload Panel -->
+    <div class="upload-panel">
+
+      <div class="panel-label">MRI SCAN INPUT</div>
+
+      <!-- Drop zone -->
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp" style="display:none" onchange="handleFile(this.files[0])"/>
+        <div class="drop-content" id="dropContent">
+          <div class="drop-icon">⊕</div>
+          <div class="drop-title">Upload Brain MRI</div>
+          <div class="drop-sub">Click or drag & drop<br/>PNG, JPG, JPEG — Max 5MB</div>
+        </div>
+        <!-- Preview -->
+        <div class="preview-content hidden" id="previewContent">
+          <img id="previewImg" src="" alt="MRI Preview"/>
+          <div class="preview-name" id="previewName"></div>
+        </div>
+      </div>
+
+      <!-- Analyze button -->
+      <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()" disabled>
+        <span id="btnText">⊕ ANALYZE MRI</span>
+      </button>
+
+      <!-- Info card -->
+      <div class="info-card">
+        <div class="info-title">WHAT THIS DETECTS</div>
+        <div class="info-row"><span class="dot dot-red"></span>Glioma tumors</div>
+        <div class="info-row"><span class="dot dot-orange"></span>Meningioma tumors</div>
+        <div class="info-row"><span class="dot dot-yellow"></span>Pituitary tumors</div>
+        <div class="info-row"><span class="dot dot-green"></span>No tumor (healthy)</div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-row"><span class="tk">AI Model</span><span class="tv">Claude claude-opus-4-5 Vision</span></div>
+        <div class="tech-row"><span class="tk">Analysis</span><span class="tv">Visual MRI Interpretation</span></div>
+        <div class="tech-row"><span class="tk">Built by</span><span class="tv accent">Muhammad Bin Ansar</span></div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Result Panel -->
+    <div class="result-panel">
+
+      <!-- Idle -->
+      <div class="idle-state" id="idleState">
+        <div class="idle-brain">🧠</div>
+        <div class="idle-title">AWAITING SCAN</div>
+        <div class="idle-sub">Upload a brain MRI image and Claude AI will analyze it for potential tumors</div>
+        <div class="idle-steps">
+          <div class="istep"><span class="isn">01</span> Upload brain MRI image</div>
+          <div class="istep"><span class="isn">02</span> Claude Vision analyzes the scan</div>
+          <div class="istep"><span class="isn">03</span> Get detailed AI verdict</div>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state hidden" id="loadingState">
+        <div class="scan-anim">
+          <div class="scan-circle c1"></div>
+          <div class="scan-circle c2"></div>
+          <div class="scan-circle c3"></div>
+          <div class="scan-label">ANALYZING</div>
+        </div>
+        <div class="loading-title">CLAUDE IS EXAMINING YOUR MRI</div>
+        <div class="loading-steps">
+          <div class="lstep" id="ls1">Processing image...</div>
+          <div class="lstep" id="ls2">Identifying brain regions...</div>
+          <div class="lstep" id="ls3">Detecting anomalies...</div>
+          <div class="lstep" id="ls4">Generating report...</div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="result-state hidden" id="resultState">
+
+        <div class="panel-label">ANALYSIS REPORT</div>
+
+        <!-- Verdict -->
+        <div class="verdict-card" id="verdictCard">
+          <div class="verdict-header">
+            <div class="verdict-icon" id="verdictIcon">—</div>
+            <div class="verdict-text" id="verdictText">—</div>
+          </div>
+          <div class="confidence-row">
+            <span class="conf-label">AI CONFIDENCE</span>
+            <span class="conf-val" id="confVal">—</span>
+          </div>
+          <div class="conf-bar-track">
+            <div class="conf-bar-fill" id="confBarFill"></div>
+          </div>
+        </div>
+
+        <!-- Details grid -->
+        <div class="details-grid">
+          <div class="detail-box">
+            <div class="detail-label">TUMOR TYPE</div>
+            <div class="detail-val" id="tumorType">—</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">LOCATION</div>
+            <div class="detail-val" id="tumorLocation">—</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">SIZE ESTIMATE</div>
+            <div class="detail-val" id="tumorSize">—</div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">SCAN VERIFIED</div>
+            <div class="detail-val" id="scanVerified">—</div>
+          </div>
+        </div>
+
+        <!-- Observations -->
+        <div class="obs-block">
+          <div class="obs-label">AI OBSERVATIONS</div>
+          <div class="obs-text" id="obsText"></div>
+        </div>
+
+        <!-- Recommendation -->
+        <div class="rec-block" id="recBlock">
+          <div class="rec-label">RECOMMENDATION</div>
+          <div class="rec-text" id="recText"></div>
+        </div>
+
+        <!-- Analyze another -->
+        <button class="reset-btn" onclick="resetAll()">⊕ Analyze Another Scan</button>
+
+      </div>
+
+      <!-- Error -->
+      <div class="error-state hidden" id="errorState">
+        <div class="error-icon">⊗</div>
+        <div class="error-title">ANALYSIS FAILED</div>
+        <div class="error-msg" id="errorMsg"></div>
+        <button class="reset-btn" onclick="resetAll()">Try Again</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    NeuraScan v1.0 &nbsp;•&nbsp; Built by <span class="accent">Muhammad Bin Ansar</span> &nbsp;•&nbsp; BS Artificial Intelligence &nbsp;•&nbsp; Powered by Claude AI Vision
+  </footer>
+
+<script>
+  // Clock
+  setInterval(() => {
+    const n = new Date();
+    document.getElementById('clock').textContent =
+      n.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }, 1000);
+
+  // Drag and drop
+  const dropZone = document.getElementById('dropZone');
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  function handleFile(file) {
+    if (!file) return;
+    const validTypes = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      alert('Please upload a PNG, JPG, or JPEG image.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      alert('File too large. Max 5MB.');
+      return;
+    }
+
+    // Show preview
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('previewImg').src = e.target.result;
+      document.getElementById('previewName').textContent = file.name;
+      document.getElementById('dropContent').classList.add('hidden');
+      document.getElementById('previewContent').classList.remove('hidden');
+      document.getElementById('analyzeBtn').disabled = false;
+    };
+    reader.readAsDataURL(file);
+
+    // Store file reference
+    window.selectedFile = file;
+  }
+
+  async function runAnalysis() {
+    if (!window.selectedFile) return;
+
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    document.getElementById('btnText').textContent = '⏳ Analyzing...';
+
+    showLoading();
+    animateSteps();
+
+    const formData = new FormData();
+    formData.append('image', window.selectedFile);
+
+    try {
+      const res = await fetch('/analyze', { method: 'POST', body: formData });
+      const data = await res.json();
+
+      if (data.error) {
+        showError(data.error);
+      } else {
+        showResult(data);
+      }
+    } catch(e) {
+      showError('Network error. Make sure app.py is running.');
+    } finally {
+      btn.disabled = false;
+      document.getElementById('btnText').textContent = '⊕ ANALYZE MRI';
+    }
+  }
+
+  function animateSteps() {
+    ['ls1','ls2','ls3','ls4'].forEach((id, i) => {
+      setTimeout(() => document.getElementById(id).classList.add('active'), i * 1500);
+    });
+  }
+
+  function showLoading() {
+    document.getElementById('idleState').classList.add('hidden');
+    document.getElementById('resultState').classList.add('hidden');
+    document.getElementById('errorState').classList.add('hidden');
+    document.getElementById('loadingState').classList.remove('hidden');
+    ['ls1','ls2','ls3','ls4'].forEach(id => document.getElementById(id).classList.remove('active'));
+  }
+
+  function showResult(data) {
+    document.getElementById('loadingState').classList.add('hidden');
+    const rs = document.getElementById('resultState');
+    rs.classList.remove('hidden');
+    rs.classList.add('result-appear');
+
+    const v = data.verdict || 'UNCERTAIN';
+    const card = document.getElementById('verdictCard');
+    const iconMap = { 'TUMOR DETECTED': '⊗', 'NO TUMOR DETECTED': '✓', 'UNCERTAIN': '?' };
+    const classMap = { 'TUMOR DETECTED': 'verdict-tumor', 'NO TUMOR DETECTED': 'verdict-clear', 'UNCERTAIN': 'verdict-uncertain' };
+
+    card.className = 'verdict-card ' + (classMap[v] || 'verdict-uncertain');
+    document.getElementById('verdictIcon').textContent = iconMap[v] || '?';
+    document.getElementById('verdictText').textContent = v;
+
+    // Confidence bar
+    const conf = data.confidence || 0;
+    document.getElementById('confVal').textContent = conf + '%';
+    const fill = document.getElementById('confBarFill');
+    fill.style.width = '0%';
+    fill.className = 'conf-bar-fill fill-' + (v === 'TUMOR DETECTED' ? 'tumor' : v === 'NO TUMOR DETECTED' ? 'clear' : 'uncertain');
+    setTimeout(() => fill.style.width = conf + '%', 100);
+
+    // Details
+    document.getElementById('tumorType').textContent = data.tumor_type || 'N/A';
+    document.getElementById('tumorLocation').textContent = data.location || 'N/A';
+    document.getElementById('tumorSize').textContent = data.size_estimate || 'N/A';
+    document.getElementById('scanVerified').textContent = data.is_mri ? '✓ Brain MRI' : '✗ Not an MRI';
+    document.getElementById('obsText').textContent = data.observations || 'No observations available.';
+    document.getElementById('recText').textContent = data.recommendation || 'Consult a medical professional.';
+  }
+
+  function showError(msg) {
+    document.getElementById('loadingState').classList.add('hidden');
+    document.getElementById('resultState').classList.add('hidden');
+    document.getElementById('idleState').classList.add('hidden');
+    document.getElementById('errorState').classList.remove('hidden');
+    document.getElementById('errorMsg').textContent = msg;
+  }
+
+  function resetAll() {
+    window.selectedFile = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('previewContent').classList.add('hidden');
+    document.getElementById('dropContent').classList.remove('hidden');
+    document.getElementById('analyzeBtn').disabled = true;
+    document.getElementById('idleState').classList.remove('hidden');
+    document.getElementById('resultState').classList.add('hidden');
+    document.getElementById('errorState').classList.add('hidden');
+    document.getElementById('loadingState').classList.add('hidden');
+  }
+</script>
+</body>
+</html>
